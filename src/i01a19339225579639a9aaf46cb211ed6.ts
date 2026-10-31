@@ -44,7 +44,11 @@ export async function i01a19339225579639a9aaf46cb211ed6(gate: GateCtx, ctx: Ctx,
 		gate.crud(doc.id, "links", { [relative(doc.repoDir, minted.path).replace(/\\/g, "/")]: { rel: kind === "question" ? "open.spec" : "closed.spec" } });
 	} catch (error) {
 		spawnSync("git", ["rm", "--cached", "-q", "-f", "--", minted.path], { cwd: doc.repoDir });
-		unlinkSync(minted.path);
+		try {
+			unlinkSync(minted.path);
+		} catch {
+			// The original error is the one to report.
+		}
 		throw error;
 	}
 	return minted.id;
