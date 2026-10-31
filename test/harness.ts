@@ -66,6 +66,8 @@ export function hero(): Hero {
 	cpSync(CAPE, join(dir, "capes", "spec"), { recursive: true, filter: (path) => !/[\\/](node_modules|\.git)$|\.nosedive[\\/](capes|cache|local)/.test(path) });
 	git(["add", "-A"], dir);
 	git(["commit", "-qm", "spec cape"], dir);
+	// The copy is seeded already; seed lists its root in the hero, as a pilot with a cape of their own would.
+	ok(nosedive(["--at", "capes/spec", "seed"], dir));
 	ok(nosedive(["pass", "--attach-cape", "capes/spec"], dir));
 	const link = (id: string, sect: keyof typeof GATES): void => void ok(nosedive(["crud", id, "--links", "-"], dir, JSON.stringify({ [`capes/spec/kb/${GATES[sect]}.md`]: { rel: `${sect}.gate` } })));
 	link(kinds.question!, "answer");
