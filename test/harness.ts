@@ -10,10 +10,12 @@ const CAPE = resolve(import.meta.dirname, "..");
 const GATES = { ask: "01a19339-0927-7c16-a170-ba37981637a8", answer: "01a19339-0c68-7a56-88bd-a61f692d74f7", supersede: "01a19339-1374-77d1-820b-a3dea24742be", decide: "01a19339-1cdf-71d4-ab77-132cecd88091" };
 
 const OPTIONS = { type: "array", minItems: 2, items: { type: "object", additionalProperties: false, required: ["label", "means"], properties: { label: { type: "string", minLength: 1 }, means: { type: "string", minLength: 1 } } } };
+/** Each kind with a Done when is passing work, as a hero's question is; the rest are durable. */
+const DONE_WHEN: Record<string, string> = { question: "It is answered." };
 const KINDS = {
 	question: { schema: { type: "object", additionalProperties: false, required: ["options", "recommended"], properties: { options: OPTIONS, recommended: { type: "string", minLength: 1 }, "deferred-until": { type: "string" } } } },
-	decision: { schema: { type: "object", additionalProperties: false, required: ["options", "answer"], properties: { options: OPTIONS, recommended: { type: "string", minLength: 1 }, answer: { type: "string", minLength: 1 } } }, durable: true },
-	memo: { schema: { type: "object", additionalProperties: true }, durable: true },
+	decision: { schema: { type: "object", additionalProperties: false, required: ["options", "answer"], properties: { options: OPTIONS, recommended: { type: "string", minLength: 1 }, answer: { type: "string", minLength: 1 } } } },
+	memo: { schema: { type: "object", additionalProperties: true } },
 };
 
 export type Run = { code: number; out: string; err: string };
@@ -63,6 +65,7 @@ export function hero(): Hero {
 	git(["config", "user.email", "spec@example.com"], dir);
 	ok(nosedive(["seed", "--workspace"], dir));
 	const kinds = Object.fromEntries(Object.entries(KINDS).map(([name, meta]) => [name, quid(ok(nosedive(["crud", "core:kind", `a ${name}`, "--name", name, "--meta", "-"], dir, JSON.stringify(meta))))]));
+	for (const [name, doneWhen] of Object.entries(DONE_WHEN)) ok(nosedive(["crud", kinds[name]!, "--section", "Done when", "-"], dir, `${doneWhen}\n`));
 	cpSync(CAPE, join(dir, "capes", "spec"), { recursive: true, filter: (path) => !/[\\/](node_modules|\.git)$|\.nosedive[\\/](capes|cache|local)/.test(path) });
 	git(["add", "-A"], dir);
 	git(["commit", "-qm", "spec cape"], dir);
