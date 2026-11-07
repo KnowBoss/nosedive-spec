@@ -1,8 +1,6 @@
-import { spawnSync } from "node:child_process";
-import { unlinkSync } from "node:fs";
 import { relative } from "node:path";
 import type { Ctx, GateCtx } from "nosedive-core";
-import { i01a13354850c7ba3ba5b8ac41a7b6b11 as listKbDocs, i01a1335487317576a0afd03506ef5555 as readSource, i01a141f869c07c4da8288927a559c8ae as mintKbDoc } from "nosedive-core";
+import { i01a13354850c7ba3ba5b8ac41a7b6b11 as listKbDocs, i01a1335487317576a0afd03506ef5555 as readSource } from "nosedive-core";
 
 const FIELDS = ["name", "gist", "body", "options", "recommended", "answer"];
 
@@ -35,26 +33,10 @@ export async function i01a19339225579639a9aaf46cb211ed6(gate: GateCtx, ctx: Ctx,
 
 	const { doc } = gate;
 	if (listKbDocs(doc.kbDir).some((other) => other.fm.name === name)) throw new Error(`a doc named ${name} is in ${doc.kbDir} already`);
-	const minted = mintKbDoc(doc.kbDir, { kind, gist, name, title: gist });
-	try {
-		// The pass's edit finds only docs git tracks.
-		git(doc.repoDir, "add", "-N", "--", minted.path);
-		gate.crud(minted.id, "meta", { options, recommended, ...(answer === undefined ? {} : { answer }) });
-		gate.crud(minted.id, "body", body);
-		gate.crud(doc.id, "links", { [relative(doc.repoDir, minted.path).replace(/\\/g, "/")]: { rel: kind === "question" ? "open.spec" : "closed.spec" } });
-	} catch (error) {
-		spawnSync("git", ["rm", "--cached", "-q", "-f", "--", minted.path], { cwd: doc.repoDir });
-		try {
-			unlinkSync(minted.path);
-		} catch {
-			// The original error is the one to report.
-		}
-		throw error;
-	}
+	// Core's pass takes the minted doc back out if anything after this fails.
+	const minted = gate.mint(doc.kbDir, { kind, gist, name, title: gist });
+	gate.crud(minted.id, "meta", { options, recommended, ...(answer === undefined ? {} : { answer }) });
+	gate.crud(minted.id, "body", body);
+	gate.crud(doc.id, "links", { [relative(doc.repoDir, minted.path).replace(/\\/g, "/")]: { rel: kind === "question" ? "open.spec" : "closed.spec" } });
 	return minted.id;
-}
-
-function git(cwd: string, ...args: string[]): void {
-	const result = spawnSync("git", args, { cwd, encoding: "utf8" });
-	if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${(result.stderr || result.stdout).trim()}`);
 }
