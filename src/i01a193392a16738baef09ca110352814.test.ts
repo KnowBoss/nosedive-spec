@@ -31,7 +31,7 @@ const refused = (args: string[], message: RegExp) => {
 test("answer makes the question a decision of the chosen means and closes every open.spec link to it, in one commit", () => {
 	const { memo, question: id } = question();
 	const other = h.mint("memo", `feat-other-${count}`);
-	ok(nosedive(["crud", other, "--links", "-"], h.dir, JSON.stringify({ [`self/${id}.md`]: { rel: "open.spec" } })));
+	ok(nosedive(["crud", other, "--links", "-"], h.dir, JSON.stringify({ [`kb/${id}.md`]: { rel: "open.spec" } })));
 	ok(nosedive(["crud", id, "--meta", "-"], h.dir, JSON.stringify({ "deferred-until": "2030-01-01T00:00:00Z" })));
 	assert.match(ok(nosedive(["pass", "--answer", id, "red"], h.dir)), /answered question-\d+: red, closing 2 open\.spec links/);
 	const text = h.read(id);
@@ -40,7 +40,7 @@ test("answer makes the question a decision of the chosen means and closes every 
 	assert.match(text, /\n {2}recommended: blue\n {2}answer: red\n---\n/);
 	assert.doesNotMatch(text, /deferred-until/);
 	for (const linking of [memo, other]) {
-		assert.match(h.read(linking), new RegExp(`self/${id}\\.md:\\n {6}rel: closed\\.spec`));
+		assert.match(h.read(linking), new RegExp(`kb/${id}\\.md:\\n {6}rel: closed\\.spec`));
 		assert.doesNotMatch(h.read(linking), /open\.spec/);
 	}
 	assert.equal(git(["show", "--name-only", "--format=%s", "HEAD"], h.dir).split("\n").filter(Boolean).length, 4, "a subject and the three docs");
@@ -73,9 +73,9 @@ test("supersede turns every closed.spec link to a decision into legacy.spec, and
 	const { memo, decision: old } = decision();
 	const { decision: replacing } = decision();
 	assert.match(ok(nosedive(["pass", "--supersede", old, "--by", replacing], h.dir)), /superseded decision-\d+, retiring 1 closed\.spec link/);
-	assert.match(h.read(memo), new RegExp(`self/${old}\\.md:\\n {6}rel: legacy\\.spec`));
+	assert.match(h.read(memo), new RegExp(`kb/${old}\\.md:\\n {6}rel: legacy\\.spec`));
 	assert.doesNotMatch(h.read(memo), /closed\.spec/);
-	assert.match(h.read(old), new RegExp(`self/${replacing}\\.md:\\n {6}rel: superseded\\.spec`));
+	assert.match(h.read(old), new RegExp(`kb/${replacing}\\.md:\\n {6}rel: superseded\\.spec`));
 	assert.equal(git(["show", "--name-only", "--format=%s", "HEAD"], h.dir).split("\n").filter(Boolean).length, 3, "a subject and the two docs");
 	assert.ok(clean());
 	// Without --by it only retires the links.

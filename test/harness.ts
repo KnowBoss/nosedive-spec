@@ -70,14 +70,14 @@ export function hero(): Hero {
 	git(["add", "-A"], dir);
 	git(["commit", "-qm", "spec cape"], dir);
 	// The copy is seeded already; seed lists its root in the hero, as a pilot with a cape of their own would.
-	ok(nosedive(["--at", "capes/spec", "seed"], dir));
+	ok(nosedive(["--at", "capes/spec", "seed", "--migrate"], dir));
 	ok(nosedive(["pass", "--attach-cape", "capes/spec"], dir));
 	const link = (id: string, sect: keyof typeof GATES): void => void ok(nosedive(["crud", id, "--links", "-"], dir, JSON.stringify({ [`capes/spec/kb/${GATES[sect]}.md`]: { rel: `${sect}.gate` } })));
 	link(kinds.question!, "answer");
 	link(kinds.decision!, "supersede");
 	link(kinds.memo!, "ask");
 	link(kinds.memo!, "decide");
-	const read = (id: string) => readFileSync(join(dir, "self", `${id}.md`), "utf8");
+	const read = (id: string) => readFileSync(join(dir, "kb", `${id}.md`), "utf8");
 	return {
 		dir,
 		files,
