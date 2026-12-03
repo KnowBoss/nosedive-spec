@@ -23,7 +23,7 @@ test("ask mints a question titled by its gist and links it open.spec, in one com
 		h.read(id),
 		'---\nkind: question\nid: ' + id + '\nname: pick-a-color\ngist: "Which color should the door be?"\nmeta:\n  options:\n    - label: red\n      means: The door is red\n    - label: blue\n      means: The door is blue\n  recommended: blue\n---\n\n# Which color should the door be?\n\nThe door needs paint.\n',
 	);
-	assert.match(h.read(memo), new RegExp(`links:\\n {2}- self/${id}\\.md:\\n {6}rel: open\\.spec\\n`));
+	assert.match(h.read(memo), new RegExp(`links:\\n {2}- kb/${id}\\.md:\\n {6}rel: open\\.spec\\n`));
 	assert.equal(git(["show", "--name-only", "--format=%s", "HEAD"], h.dir).split("\n").filter(Boolean).length, 3, "a subject and the two docs");
 	assert.equal(git(["status", "--porcelain", "--untracked-files=all"], h.dir), "");
 });
@@ -77,7 +77,7 @@ test("decide mints a decision with its answer and links it closed.spec", () => {
 	const out = ok(nosedive(["pass", "--decide", memo, file], h.dir));
 	const id = /decided (\S+) on/.exec(out)![1]!;
 	assert.match(h.read(id), /^---\nkind: decision\nid: \S+\nname: decided-color\ngist: "The door is blue"\nmeta:\n {2}options:\n[^]*recommended: blue\n {2}answer: blue\n---\n\n# The door is blue\n\nThe door needs paint\.\n$/);
-	assert.match(h.read(memo), new RegExp(`self/${id}\\.md:\\n {6}rel: closed\\.spec`));
+	assert.match(h.read(memo), new RegExp(`kb/${id}\\.md:\\n {6}rel: closed\\.spec`));
 	assert.equal(git(["status", "--porcelain", "--untracked-files=all"], h.dir), "");
 });
 
