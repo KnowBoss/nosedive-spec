@@ -8,7 +8,8 @@ const QUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
  * Prints the version of a feat's spec: the first 12 hex of the sha256 of its `## Spec` section, subsections included, each line's
  * trailing space and the section's blank edges trimmed, so rewording changes it and reflowing whitespace does not. Then each doc the
  * feat links by a rel ending `.feat` whose `meta.spec` names a version: those naming this one first, as `implements`, the rest as
- * `older`; or that nothing under the feat names this version, so nothing has been planned against it yet.
+ * `older`; or that nothing under the feat names this version, so nothing has been planned against it yet. When something names this
+ * version, the last line says `nothing to shape: <names> already plan(s) spec <version>`.
  *
  * @param args What the usage matched: <feat>, a quid, a path ending `<quid>.md`, or a doc's name in the hero's roots.
  * @param ctx Where it runs, and how it reads and prints.
@@ -32,6 +33,8 @@ export async function i754f75eadc9353c8817ef25cb26af925(args: Args, ctx: Ctx): P
 	if (current.length === 0) lines.push(`nothing under ${name} names spec ${version} in its meta.spec`);
 	for (const { doc } of current) lines.push(`implements ${version}: ${describe(doc)}`);
 	for (const { doc, spec } of older) lines.push(`older ${spec}: ${describe(doc)}`);
+	// The last line, so an agent shaping the feat cannot miss that there is nothing to do (version-says-nothing-to-shape).
+	if (current.length > 0) lines.push(`nothing to shape: ${current.map(({ doc }) => String(doc.fm.name ?? doc.fm.id)).join(", ")} already ${current.length === 1 ? "plans" : "plan"} spec ${version}`);
 	ctx.out(lines.join("\n"));
 }
 
